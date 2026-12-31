@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { EventService } from '../services/event.service';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-calendar',
@@ -42,7 +43,7 @@ export class CalendarComponent implements OnInit {
   }
 
   loadHolidays() {
-    const API_KEY = 'dS8T6kseVCfXqNWYoOE1GcCjElsCXc2T';
+    const API_KEY = environment.calendarificApiKey;
     const country = 'IN';
     const year = this.currentYear;
     const month = this.currentMonth + 1;
