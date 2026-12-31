@@ -1,59 +1,85 @@
-# EventPlannerClassic
+# Event Manager
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.0.2.
+## Overview
 
-## Development server
+An Angular calendar for booking events on working days. It shows public holidays for India, refuses bookings on weekends and holidays, and emails an invitation to the guest.
 
-To start a local development server, run:
+## Features
 
-```bash
-ng serve
+- Monthly calendar with previous and next navigation
+- Holidays from Calendarific; click a date to see its holiday or event
+- Guest form (event, date, guest name, email) that rejects weekends and holidays
+- Email invitation through EmailJS
+- Events saved in the browser's local storage
+
+Pages: `/calendar` and `/guests`.
+
+## Technology stack
+
+Angular 20 (standalone components), TypeScript, Tailwind CSS, Calendarific API, EmailJS.
+
+## How it works
+
+The calendar loads the month's holidays from Calendarific and merges them with saved events. On submit, the guest form checks the date against weekends and that year's holidays, sends the email, and only then saves the event, so a failed email does not leave an event behind.
+
+## Project structure
+
+```text
+src/app/
+  calendar/                 month view
+  components/guest-form/    booking form and email
+  components/sidebar/       navigation
+  services/                 event storage
+  app.routes.ts
+src/environments/           API keys (environment.ts is not committed)
+scripts/ensure-environment.mjs
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Installation
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Needs Node.js 20.19+ or 22.12+, a [Calendarific](https://calendarific.com) API key, and an [EmailJS](https://www.emailjs.com) service and template.
 
 ```bash
-ng generate component component-name
+git clone https://github.com/Ru-04/Event-Manager.git
+cd Event-Manager
+npm ci
+cp src/environments/environment.example.ts src/environments/environment.ts
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Fill in `environment.ts`:
+
+| Field | From |
+|---|---|
+| `calendarificApiKey` | Calendarific dashboard |
+| `emailjsServiceId` | EmailJS email service |
+| `emailjsTemplateId` | EmailJS template |
+| `emailjsPublicKey` | EmailJS account |
+
+The EmailJS template receives `to_name`, `email`, `event_name` and `event_date`.
+
+## Running
 
 ```bash
-ng generate --help
+npm start         # http://localhost:4200
+npm run build     # output in dist/
 ```
 
-## Building
+## Testing
 
-To build the project run:
+The production build succeeds. The date handling was checked in New York, Vancouver and India time zones: a chosen date stays the same day in all three. `npm test` currently fails because the spec files import class names that do not exist. Live Calendarific and EmailJS calls have not been tested.
 
-```bash
-ng build
-```
+## Limitations
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+- Holidays are fixed to India (`IN`).
+- Events are stored in one browser only.
+- Keys in `environment.ts` are part of the built JavaScript, so anyone using the site can read them.
 
-## Running unit tests
+## Future improvements
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+- Choose the holiday country.
+- Call Calendarific and send email from a small server so keys stay private.
+- Fix the spec files.
 
-```bash
-ng test
-```
+## Author
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+GitHub: https://github.com/Ru-04
