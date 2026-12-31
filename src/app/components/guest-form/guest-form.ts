@@ -5,6 +5,7 @@ import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { Router } from '@angular/router';
 import emailjs from 'emailjs-com';
 import { EventService } from '../../services/event.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-guest-form',
@@ -118,7 +119,7 @@ export class GuestFormComponent {
     let holidays = this.holidaysByYear.get(year);
     if (!holidays) {
       try {
-        const apiUrl = `https://calendarific.com/api/v2/holidays?api_key=dS8T6kseVCfXqNWYoOE1GcCjElsCXc2T&country=IN&year=${year}`;
+        const apiUrl = `https://calendarific.com/api/v2/holidays?api_key=${environment.calendarificApiKey}&country=IN&year=${year}`;
         const response: any = await this.http.get(apiUrl).toPromise();
         
         holidays = (response.response?.holidays || []).map((h: any) => ({
@@ -154,10 +155,10 @@ export class GuestFormComponent {
     };
 
     await emailjs.send(
-      'service_snko6mr',
-      'template_xo2eq5g',
+      environment.emailjsServiceId,
+      environment.emailjsTemplateId,
       templateParams,
-      'E7A8Qes88V3VXEqMh'
+      environment.emailjsPublicKey
     );
   }
 
@@ -168,7 +169,11 @@ export class GuestFormComponent {
   private normalizeDate(dateString: string): string {
     if (!dateString) return '';
     
-    // Try parsing as ISO format first
+    // Return the date part of ISO strings as written. new Date('YYYY-MM-DD') reads it as UTC,
+    // which gives the previous day in time zones behind UTC.
+    const isoDate = /^\d{4}-\d{2}-\d{2}/.exec(dateString);
+    if (isoDate) return isoDate[0];
+
     let date = new Date(dateString);
     
     // If that fails, try parsing as local date string
@@ -201,7 +206,7 @@ export class GuestFormComponent {
     const normalized = this.normalizeDate(dateString);
     if (!normalized) return 'Invalid date';
     
-    const date = new Date(normalized);
+    const date = new Date(`${normalized}T00:00:00`);
     return date.toLocaleDateString('en-US', { 
       weekday: 'long', 
       year: 'numeric', 
